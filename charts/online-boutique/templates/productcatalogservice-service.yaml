@@ -1,0 +1,15 @@
+apiVersion: v1 
+kind: Service
+metadata:
+  name: {{ .Values.productcatalogservice.name }}
+  labels:
+    app: {{ .Values.productcatalogservice.name }}
+spec:
+  type: {{ .Values.productcatalogservice.service.type }}
+  ports:
+  - name: grpc
+    port: {{ .Values.productcatalogservice.service.port }}
+    targetPort: {{ .Values.productcatalogservice.containerPort }}
+  selector:
+    app: {{ .Values.productcatalogservice.name }}
+  

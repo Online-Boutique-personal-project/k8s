@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.checkoutservice.name }}
+  labels:
+    app: {{ .Values.checkoutservice.name }}
+spec:
+  replicas: {{ .Values.checkoutservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.checkoutservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.checkoutservice.name }}
+    spec:
+      # serviceAccountName: {{ .Values.checkoutservice.serviceAccountName }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 3000
+        fsGroup: 2000
+      containers:
+      - name: {{ .Values.checkoutservice.name }}
+        image: {{ .Values.checkoutservice.image.repository }}:{{ .Values.checkoutservice.image.tag }}
+        imagePullPolicy: {{ .Values.checkoutservice.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.checkoutservice.containerPort }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        env:
+          - name: PORT
+            value: "{{ .Values.checkoutservice.containerPort }}"
+          - name: PRODUCT_CATALOG_SERVICE_ADDR
+            value: "{{ .Values.productcatalogservice.name }}:{{ .Values.productcatalogservice.service.port }}"
+          - name: CURRENCY_SERVICE_ADDR
+            value: "{{ .Values.currencyservice.name }}:{{ .Values.currencyservice.service.port }}"
+          - name: CART_SERVICE_ADDR
+            value: "{{ .Values.cartservice.name }}:{{ .Values.cartservice.service.port }}"
+          - name: PAYMENT_SERVICE_ADDR
+            value: "{{ .Values.paymentservice.name }}:{{ .Values.paymentservice.service.port }}"
+          - name: SHIPPING_SERVICE_ADDR
+            value: "{{ .Values.shippingservice.name }}:{{ .Values.shippingservice.service.port }}"
+          - name: RECOMMENDATION_SERVICE_ADDR
+            value: "{{ .Values.recommendationservice.name }}:{{ .Values.recommendationservice.service.port }}"
+          - name: EMAIL_SERVICE_ADDR
+            value: "{{ .Values.emailservice.name }}:{{ .Values.emailservice.service.port }}"
+        readinessProbe:
+          grpc:
+            port: {{ .Values.checkoutservice.containerPort }}
+        livenessProbe:
+          grpc:
+            port: {{ .Values.checkoutservice.containerPort }}
+        resources:
+          {{- toYaml .Values.checkoutservice.resources | nindent 10 }}

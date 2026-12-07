@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.frontend.name }}
+  labels:
+    app: {{ .Values.frontend.name }}
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.frontend.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.frontend.name }}
+      annotations:
+        sidecar.istio.io/rewriteAppHTTPProbers: "true"
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 3000
+        fsGroup: 2000
+      # serviceAccountName: {{ .Values.frontend.serviceAccountName }}
+      containers:
+      - name: {{ .Values.frontend.name }}
+        image: {{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}
+        imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.frontend.containerPort }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        env:
+          - name: PORT
+            value: "{{ .Values.frontend.containerPort }}"
+          - name: ENABLE_PROFILER
+            value: "{{ .Values.frontend.env.ENABLE_PROFILER }}"
+          - name: PRODUCT_CATALOG_SERVICE_ADDR
+            value: "{{ .Values.productcatalogservice.name }}:{{ .Values.productcatalogservice.service.port }}"
+          - name: CURRENCY_SERVICE_ADDR
+            value: "{{ .Values.currencyservice.name }}:{{ .Values.currencyservice.service.port }}"
+          - name: AD_SERVICE_ADDR
+            value: "{{ .Values.adservice.name }}:{{ .Values.adservice.service.port }}"
+          - name: CART_SERVICE_ADDR
+            value: "{{ .Values.cartservice.name }}:{{ .Values.cartservice.service.port }}"
+          - name: SHOPPING_ASSISTANT_SERVICE_ADDR
+            value: "{{ .Values.shoppingassistantservice.name }}:{{ .Values.shoppingassistantservice.service.port }}"
+          - name: RECOMMENDATION_SERVICE_ADDR
+            value: "{{ .Values.recommendationservice.name }}:{{ .Values.recommendationservice.service.port }}"
+          - name: CHECKOUT_SERVICE_ADDR
+            value: "{{ .Values.checkoutservice.name }}:{{ .Values.checkoutservice.service.port }}"
+          - name: SHIPPING_SERVICE_ADDR
+            value: "{{ .Values.shippingservice.name }}:{{ .Values.shippingservice.service.port }}"
+        resources:
+          {{- toYaml .Values.frontend.resources | nindent 10 }}
+        readinessProbe:
+          initialDelaySeconds: 5
+          httpGet:
+            path: /_healthz
+            port: {{ .Values.frontend.containerPort }}
+            httpHeaders:
+            - name: "Cookie"
+              value: "shop_session-id=x-readiness-probe"
+        livenessProbe:
+          initialDelaySeconds: 5
+          httpGet:
+            path: /_healthz
+            port: {{ .Values.frontend.containerPort }}
+            httpHeaders:
+            - name: "Cookie"
+              value: "shop_session-id=x-liveness-probe"

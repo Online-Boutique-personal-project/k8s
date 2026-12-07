@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.emailservice.name }}
+  labels:
+    app: {{ .Values.emailservice.name }}
+spec:
+  replicas: {{ .Values.emailservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.emailservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.emailservice.name }}
+    spec:
+      # serviceAccountName: {{ .Values.emailservice.serviceAccountName }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 3000
+        fsGroup: 2000
+      containers:
+      - name: {{ .Values.emailservice.name }}
+        image: {{ .Values.emailservice.image.repository }}:{{ .Values.emailservice.image.tag }}
+        imagePullPolicy: {{ .Values.emailservice.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.emailservice.containerPort }}
+          name: {{ .Values.emailservice.portName }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        env:
+        - name: PORT
+          value: {{ .Values.emailservice.containerPort | quote }} 
+        - name: DISABLE_PROFILER  
+          value: {{ .Values.emailservice.env.DISABLE_PROFILER | quote }}
+        resources:
+          requests:
+            cpu: {{ .Values.emailservice.resources.requests.cpu }}
+            memory: {{ .Values.emailservice.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.emailservice.resources.limits.cpu }}
+            memory: {{ .Values.emailservice.resources.limits.memory }}
+        readinessProbe:
+          periodSeconds: 5
+          grpc:
+            port: {{ .Values.emailservice.containerPort }}
+        livenessProbe:
+          periodSeconds: 5
+          grpc:
+            port: {{ .Values.emailservice.containerPort }}  
+        

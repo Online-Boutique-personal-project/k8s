@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.currencyservice.name }}
+  labels:
+    app: {{ .Values.currencyservice.name }}
+spec:
+  type: {{ .Values.currencyservice.service.type }}
+  ports:
+  - name: grpc
+    port: {{ .Values.currencyservice.service.port }}
+    targetPort: {{ .Values.currencyservice.targetPort }}
+  selector:
+    app: {{ .Values.currencyservice.name }}

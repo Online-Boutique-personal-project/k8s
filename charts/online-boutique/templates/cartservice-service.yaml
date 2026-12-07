@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.cartservice.name }}
+  labels:
+    app: {{ .Values.cartservice.name }}
+spec:
+  type: {{ .Values.cartservice.service.type }}
+  ports:
+  - name: {{ .Values.cartservice.portName }}
+    port: {{ .Values.cartservice.containerPort }}
+    targetPort: {{ .Values.cartservice.containerPort }}
+  selector:
+    app: {{ .Values.cartservice.name }}

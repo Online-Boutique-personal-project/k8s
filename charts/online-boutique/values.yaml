@@ -1,0 +1,321 @@
+productcatalogservice:
+  replicas: 1
+  name: productcatalogservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 3550
+
+  service:
+    type: ClusterIP
+    port: 3550
+    targetPort: 3550
+
+  env:
+    PORT: "3550"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+currencyservice:
+  replicas: 1
+  name: currencyservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 7000
+
+  service:
+    type: ClusterIP
+    port: 7000
+    targetPort: 7000
+
+  env:
+    PORT: "7000"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+shippingservice:
+  replicas: 1
+  name: shippingservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 50051
+
+  service:
+    type: ClusterIP
+    port: 50051
+    targetPort: 50051
+
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+paymentservice:
+  replicas: 1
+  name: paymentservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 50051
+
+  service:
+    type: ClusterIP
+    port: 50051
+    targetPort: 50051
+
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  
+adservice:
+  replicas: 1
+  name: adservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 9555
+
+  service:
+    type: ClusterIP
+    port: 9555
+    targetPort: 9555
+
+  env:
+    PORT: "9555"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 180Mi
+    limits:
+      cpu: 300m
+      memory: 300Mi
+
+rediscart:
+  replicas: 1
+  name: rediscart
+  image:
+    repository: redis
+    tag: "alpine"
+    pullPolicy: IfNotPresent
+
+  containerPort: 6379
+  portName: tcp-redis
+
+  service:
+    type: ClusterIP
+    port: 6379
+    targetPort: 6379
+  
+  resources:
+    requests:
+      cpu: 50m
+      memory: 125Mi
+    limits:
+      cpu: 70m
+      memory: 200Mi
+  
+cartservice:
+  replicas: 1
+  name: cartservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 7070
+
+  service:
+    type: ClusterIP
+    portName: grpc
+    port: 7070
+    targetPort: 7070
+
+  env:
+    PORT: "7070"
+    REDIS_ADDR: "rediscart:6379"
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 128Mi
+
+recommendationservice:
+  replicas: 1
+  name: recommendationservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 8080
+
+  service:
+    type: ClusterIP
+    portName: grpc
+    port: 8080
+    targetPort: 8080
+
+  env:
+    PORT: "8080"
+    PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 220Mi
+    limits:
+      cpu: 200m
+      memory: 450Mi
+
+emailservice:
+  replicas: 1
+  name: emailservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 8080
+
+  service:
+    type: ClusterIP
+    portName: grpc
+    port: 5000
+    targetPort: 8080
+
+  env:
+    PORT: "8080"
+    DISABLE_PROFILER: "1"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  
+checkoutservice:
+  replicas: 1
+  name: checkoutservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 5050
+
+  service:
+    type: ClusterIP
+    portName: grpc
+    port: 5050
+    targetPort: 5050
+
+  env:
+    PORT: "5050"
+    PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+    SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+    PAYMENT_SERVICE_ADDR: "paymentservice:50051"
+    EMAIL_SERVICE_ADDR: "emailservice:5000"
+    CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+    CART_SERVICE_ADDR: "cartservice:7070"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  
+shoppingassistantservice:
+  replicas: 1  
+  name: shoppingassistantservice
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shoppingassistantservice
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+  containerPort: 80
+
+frontend:
+  replicas: 1
+  name: frontend
+  image:
+    repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
+    tag: "v0.10.7"
+    pullPolicy: IfNotPresent
+
+  containerPort: 8080
+
+  service:
+    type: ClusterIP
+    portName: http
+    port: 80
+    targetPort: 8080
+
+  env:
+    ENABLE_PROFILER: "0"
+    PORT: "8080"
+    PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+    CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+    CART_SERVICE_ADDR: "cartservice:7070"
+    RECOMMENDATION_SERVICE_ADDR: "recommendationservice:8080"
+    SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+    CHECKOUT_SERVICE_ADDR: "checkoutservice:5050"
+    AD_SERVICE_ADDR: "adservice:9555"
+    SHOPPING_ASSISTANT_SERVICE_ADDR: "shoppingassistantservice:80"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  

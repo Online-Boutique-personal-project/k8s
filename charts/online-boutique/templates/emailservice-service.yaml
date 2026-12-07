@@ -1,0 +1,14 @@
+apiVersion: v1  
+kind: Service
+metadata:
+  name: {{ .Values.emailservice.name }}
+  labels:
+    app: {{ .Values.emailservice.name }}  
+spec:
+  type: {{ .Values.emailservice.service.type }}
+  ports:
+  - name: {{ .Values.emailservice.portName }}
+    port: {{ .Values.emailservice.service.port }}
+    targetPort: {{ .Values.emailservice.service.targetPort }}
+  selector:
+    app: {{ .Values.emailservice.name }} 

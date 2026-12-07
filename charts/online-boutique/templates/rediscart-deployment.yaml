@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.rediscart.name }}
+  labels:
+    app: {{ .Values.rediscart.name }}
+spec:
+  replicas: {{ .Values.rediscart.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.rediscart.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.rediscart.name }}
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.rediscart.name }}
+        image: {{ .Values.rediscart.image.repository }}:{{ .Values.rediscart.image.tag }}
+        imagePullPolicy: {{ .Values.rediscart.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.rediscart.containerPort }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        resources:
+          requests:
+            cpu: {{ .Values.rediscart.resources.requests.cpu }}
+            memory: {{ .Values.rediscart.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.rediscart.resources.limits.cpu }}
+            memory: {{ .Values.rediscart.resources.limits.memory }}
+        readinessProbe:
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          tcpSocket:
+            port: {{ .Values.rediscart.containerPort }}
+        livenessProbe:
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          tcpSocket:
+            port: {{ .Values.rediscart.containerPort }}
+        volumeMounts:
+        - mountPath: /data
+          name: {{ .Values.rediscart.name }}-data
+      volumes:
+      - name: {{ .Values.rediscart.name }}-data
+        emptyDir: {}

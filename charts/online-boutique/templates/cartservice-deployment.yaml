@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.cartservice.name }}
+  labels:
+    app: {{ .Values.cartservice.name }}
+spec:
+  replicas: {{ .Values.cartservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.cartservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.cartservice.name }}
+    spec:
+      # seviceAccountName: {{ .Values.cartservice.name }}
+      terminationGracePeriodSeconds: 5
+      securityContext:  
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.cartservice.name }}
+        image: {{ .Values.cartservice.image.repository }}:{{ .Values.cartservice.image.tag }}
+        imagePullPolicy: {{ .Values.cartservice.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.cartservice.containerPort }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        env:
+        - name: PORT
+          value: {{ .Values.cartservice.env.PORT | quote }}
+        - name: REDIS_ADDR
+          value: {{ .Values.cartservice.env.REDIS_ADDR | quote }}
+        resources:
+          requests: 
+            cpu: {{ .Values.cartservice.resources.requests.cpu }}
+            memory: {{ .Values.cartservice.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.cartservice.resources.limits.cpu }}
+            memory: {{ .Values.cartservice.resources.limits.memory }}
+        readinessProbe:
+          initialDelaySeconds: 15
+          grpc:
+            port: {{ .Values.cartservice.containerPort }}
+        livenessProbe:
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          grpc:
+            port: {{ .Values.cartservice.containerPort }}

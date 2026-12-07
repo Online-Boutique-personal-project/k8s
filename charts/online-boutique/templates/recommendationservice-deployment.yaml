@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.recommendationservice.name }}
+  labels:
+    app: {{ .Values.recommendationservice.name }}
+spec:
+  replicas: {{ .Values.recommendationservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.recommendationservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.recommendationservice.name }}
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.recommendationservice.name }}
+        image: {{ .Values.recommendationservice.image.repository }}:{{ .Values.recommendationservice.image.tag }}
+        imagePullPolicy: {{ .Values.recommendationservice.image.pullPolicy | quote }}
+        ports:
+        - containerPort: {{ .Values.recommendationservice.containerPort }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        env:
+        - name: PORT
+          value: {{ .Values.recommendationservice.containerPort | quote }}
+        - name: DISABLE_PROFILER
+          value: {{ .Values.recommendationservice.env.DISABLE_PROFILER | quote }}
+        - name: PRODUCT_CATALOG_SERVICE_ADDR
+          value: {{ .Values.recommendationservice.env.PRODUCT_CATALOG_SERVICE_ADDR | quote }}
+        readinessProbe:
+          periodSeconds: 5
+          grpc:
+            port: {{ .Values.recommendationservice.containerPort }}
+        livenessProbe:
+          periodSeconds: 5
+          grpc:
+            port: {{ .Values.recommendationservice.containerPort }}
+        resources:
+          {{- toYaml .Values.recommendationservice.resources | nindent 10 }}

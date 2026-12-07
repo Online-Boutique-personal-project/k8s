@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rediscart.name }}
+  labels:
+    app: {{ .Values.rediscart.name }}
+spec:
+  type: {{ .Values.rediscart.service.type }}
+  ports:
+  - name: {{ .Values.rediscart.portName }}
+    port: {{ .Values.rediscart.containerPort }}
+    targetPort: {{ .Values.rediscart.containerPort }}
+  selector:
+    app: {{ .Values.rediscart.name }}

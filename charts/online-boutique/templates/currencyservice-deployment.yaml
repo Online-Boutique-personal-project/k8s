@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.currencyservice.name }}
+  labels:
+    app: {{ .Values.currencyservice.name }}
+spec:
+  replicas: {{ .Values.currencyservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.currencyservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.currencyservice.name }}
+    spec:
+      # serviceAccountName: {{ .Values.currencyservice.name }}
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.currencyservice.name }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        image: {{ .Values.currencyservice.image.repository }}:{{ .Values.currencyservice.image.tag }}
+        imagePullPolicy: {{ .Values.currencyservice.image.pullPolicy | quote }}
+        ports:
+        - containerPort: {{ .Values.currencyservice.containerPort }}
+        env:
+        - name: PORT
+          value: {{ .Values.currencyservice.containerPort | quote }}
+        - name: DISABLE_PROFILER
+          value: {{ .Values.currencyservice.env.DISABLE_PROFILER | quote }}
+        readinessProbe:
+          grpc:
+            port: {{ .Values.currencyservice.containerPort }}
+        resources:
+          {{- toYaml .Values.currencyservice.resources | nindent 10 }}

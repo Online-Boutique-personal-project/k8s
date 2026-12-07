@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.shippingservice.name }}
+  labels:
+    app: {{ .Values.shippingservice.name }}
+spec:
+  replicas: {{ .Values.shippingservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.shippingservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.shippingservice.name }}
+    spec:
+      # serviceAccountName: {{ .Values.shippingservice.name }}
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.shippingservice.name }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+        image: {{ .Values.shippingservice.image.repository }}:{{ .Values.shippingservice.image.tag }}
+        ports:
+        - containerPort: {{ .Values.shippingservice.containerPort }}
+        env:
+        - name: PORT
+          value: {{ .Values.shippingservice.containerPort | quote }}
+        - name: DISABLE_PROFILER
+          value: {{ .Values.shippingservice.env.DISABLE_PROFILER | quote }}
+        readinessProbe:
+          grpc:
+            port: {{ .Values.shippingservice.containerPort }}
+        livenessProbe:
+          grpc:
+            port: {{ .Values.shippingservice.containerPort }}
+        resources:
+          {{- toYaml .Values.shippingservice.resources | nindent 10 }}

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.paymentservice.name }}
+  labels:
+    app: {{ .Values.paymentservice.name }}
+spec:
+  type: {{ .Values.paymentservice.service.type }}
+  ports:
+  - name: grpc
+    port: {{ .Values.paymentservice.service.port }}
+    targetPort: {{ .Values.paymentservice.containerPort }}
+  selector:
+    app: {{ .Values.paymentservice.name }}

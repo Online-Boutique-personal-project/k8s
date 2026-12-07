@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.shippingservice.name }}
+  labels:
+    app: {{ .Values.shippingservice.name }}
+spec:
+  type: {{ .Values.shippingservice.service.type }}
+  selector:
+    app: {{ .Values.shippingservice.name }}
+  ports:
+  - name: grpc
+    port: {{ .Values.shippingservice.service.port }}
+    targetPort: {{ .Values.shippingservice.containerPort }}

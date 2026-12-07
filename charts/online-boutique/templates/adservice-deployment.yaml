@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.adservice.name }}
+  labels:
+    app: {{ .Values.adservice.name }}
+spec:
+  replicas: {{ .Values.adservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.adservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.adservice.name }}
+    spec:
+      containers:
+      - name: {{ .Values.adservice.name }}
+        image: {{ .Values.adservice.image.repository }}:{{ .Values.adservice.image.tag }}
+        imagePullPolicy: {{ .Values.adservice.image.pullPolicy | quote }}
+        ports:
+        - name: grpc
+          containerPort: {{ .Values.adservice.containerPort }}
+          protocol: TCP
+        env:
+        - name: PORT
+          value: {{ .Values.adservice.env.PORT | quote }}
+        - name: DISABLE_PROFILER
+          value: {{ .Values.adservice.env.DISABLE_PROFILER | quote }}
+        readinessProbe:
+          grpc:
+            port: {{ .Values.adservice.containerPort }}
+        livenessProbe:
+          grpc:
+            port: {{ .Values.adservice.containerPort }}
+        resources:
+          {{- toYaml .Values.adservice.resources | nindent 10 }}

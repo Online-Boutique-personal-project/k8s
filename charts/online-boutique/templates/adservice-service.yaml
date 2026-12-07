@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.adservice.name }}
+  labels:
+    app: {{ .Values.adservice.name }}
+spec:
+  type: {{ .Values.adservice.service.type }}
+  ports:
+  - name: grpc
+    port: {{ .Values.adservice.service.port }}
+    targetPort: {{ .Values.adservice.containerPort }}
+  selector:
+    app: {{ .Values.adservice.name }}

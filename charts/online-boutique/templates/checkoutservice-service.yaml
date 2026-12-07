@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.checkoutservice.name }}
+  labels:
+    app: {{ .Values.checkoutservice.name }}
+spec:
+  type: {{ .Values.checkoutservice.service.type }}
+  ports:
+  - name: {{ .Values.checkoutservice.portName }}
+    port: {{ .Values.checkoutservice.service.port }}
+    targetPort: {{ .Values.checkoutservice.service.targetPort }}
+  selector:
+    app: {{ .Values.checkoutservice.name }}
+

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.productcatalogservice.name }}
+  labels:
+    app: {{ .Values.productcatalogservice.name }}
+spec:
+  replicas: {{ .Values.productcatalogservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.productcatalogservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.productcatalogservice.name }}
+    spec:
+     # serviceAccountName: {{ .Values.productcatalogservice.name }}
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: {{ .Values.productcatalogservice.name }}
+        securityContext:
+          allowPrivilegeEscalation: false # quyết định tiến trình bên trong container có được phép nâng quyền lên cao hơn quyền ban đầu hay không
+          capabilities:
+            drop:
+              - ALL # drop all Linux capabilities để giảm bề mặt tấn công
+          privileged: false
+          readOnlyRootFilesystem: true
+        image: {{ .Values.productcatalogservice.image.repository }}:{{ .Values.productcatalogservice.image.tag }}
+        imagePullPolicy: {{ .Values.productcatalogservice.image.pullPolicy | quote }}
+        ports:
+        - name: grpc
+          containerPort: {{ .Values.productcatalogservice.containerPort }}
+          protocol: TCP
+        env:
+        - name: PORT
+          value: {{ .Values.productcatalogservice.env.PORT | quote }}
+        - name: DISABLE_PROFILER
+          value: {{ .Values.productcatalogservice.env.DISABLE_PROFILER  | quote }} 
+        readinessProbe:
+          grpc:
+            port: {{ .Values.productcatalogservice.containerPort }}
+        livenessProbe:
+          grpc:
+            port: {{ .Values.productcatalogservice.containerPort }}
+        resources:
+          {{- toYaml .Values.currencyservice.resources | nindent 10 }}

@@ -48,7 +48,7 @@ spec:
           - name: CART_SERVICE_ADDR
             value: "{{ .Values.cartservice.name }}:{{ .Values.cartservice.service.port }}"
           - name: SHOPPING_ASSISTANT_SERVICE_ADDR
-            value: "{{ .Values.shoppingassistantservice.name }}:{{ .Values.shoppingassistantservice.service.port }}"
+            value: {{ .Values.frontend.env.SHOPPING_ASSISTANT_SERVICE_ADDR | quote }}
           - name: RECOMMENDATION_SERVICE_ADDR
             value: "{{ .Values.recommendationservice.name }}:{{ .Values.recommendationservice.service.port }}"
           - name: CHECKOUT_SERVICE_ADDR

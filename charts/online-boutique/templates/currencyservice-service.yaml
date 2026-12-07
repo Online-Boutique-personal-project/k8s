@@ -9,6 +9,6 @@ spec:
   ports:
   - name: grpc
     port: {{ .Values.currencyservice.service.port }}
-    targetPort: {{ .Values.currencyservice.targetPort }}
+    targetPort: {{ .Values.currencyservice.service.targetPort }}
   selector:
     app: {{ .Values.currencyservice.name }}
